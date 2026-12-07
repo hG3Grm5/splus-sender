@@ -16,18 +16,17 @@ from splusthon.sessions import StringSession
 #                              تنظیمات اصلی سورس
 # ==============================================================================
 
-# ۱. سشن خود را دقیقاً بین دو علامت نقل‌قول زیر قرار دهید:
-SESSION_STRING = os.getenv("SPLUS_SESSION", "1AwASaW0tc2VydmVyLnNwbHVzLmlyAbtBF-41nMQtnSM6WethSPD05eK1Iaw_sPrIUFQUq3yd1ibNO_eu4sCFsRVHyLigrswG55ksFsbnvCE1yGvhM-RcX871e7zrZ_wBACr7r7ga6K1jEhsP_lCl7bpudRvM0lOUzG2utEuGtOXqyQD1xNHgyA7WqSUa8X80Z9RKVUR3dIE3QQoIDnchF-vfM45mC7ciCxTix5iY3aFLQrRCa_xyu6njAANWDrGqfObgYO6UaiEdbn7w0H-wsSSMPdfo_cO_oFgzUf44IwN5OnaFPO4qHUv1OJEphEqh9YiEm8MbaXgjRo9YbEB-IrCqxEXBKWg9b767ecNUOtHAI-AGmGx2
-")
+# ۱. سشن شما (تنظیم‌شده بدون خط اضافه)
+SESSION_STRING = os.getenv("SPLUS_SESSION", "1AwASaW0tc2VydmVyLnNwbHVzLmlyAbtBF-41nMQtnSM6WethSPD05eK1Iaw_sPrIUFQUq3yd1ibNO_eu4sCFsRVHyLigrswG55ksFsbnvCE1yGvhM-RcX871e7zrZ_wBACr7r7ga6K1jEhsP_lCl7bpudRvM0lOUzG2utEuGtOXqyQD1xNHgyA7WqSUa8X80Z9RKVUR3dIE3QQoIDnchF-vfM45mC7ciCxTix5iY3aFLQrRCa_xyu6njAANWDrGqfObgYO6UaiEdbn7w0H-wsSSMPdfo_cO_oFgzUf44IwN5OnaFPO4qHUv1OJEphEqh9YiEm8MbaXgjRo9YbEB-IrCqxEXBKWg9b767ecNUOtHAI-AGmGx2")
 
-# ۲. لیست چت‌آیدی‌های هدف (هر دو آیدی شما اضافه شده است)
+# ۲. لیست چت‌آیدی‌های هدف
 CHAT_IDS = [
     -1000022413506,
     -1000020894374,
 ]
 
-# ۳. سرعت ارسال: هر پیام یک ثانیه
-SEND_INTERVAL_SECONDS = 1.0
+# ۳. سرعت ارسال (۳ ثانیه برای جلوگیری از FloodWait و قطعی سروش‌پلاس)
+SEND_INTERVAL_SECONDS = 3.0
 
 # ۴. فایل متن پیام
 TEXT_FILE_PATH = "nano_txt.txt"
@@ -36,8 +35,8 @@ TEXT_FILE_PATH = "nano_txt.txt"
 # True = فایل خط‌به‌خط خوانده و ارسال می‌شود
 SEND_LINE_BY_LINE = False
 
-# ۵. تنظیم وب‌سرور وضعیت (برای اجرای SSH/Terminal در سی‌پنل روی False باشد بهتر است)
-ENABLE_HEALTH_SERVER = False
+# ۵. وب‌سرور وضعیت (برای Railway و کرون‌جاب باید True باشد)
+ENABLE_HEALTH_SERVER = True
 HEALTH_HOST = "0.0.0.0"
 HEALTH_PORT = int(os.getenv("PORT", 8080))
 
@@ -371,65 +370,3 @@ class ResilientSoroushSender:
 
                 if (
                     self.consecutive_errors >= MAX_CONSECUTIVE_ERRORS
-                    or isinstance(exc, (asyncio.TimeoutError, ConnectionError, OSError))
-                ):
-                    logger.warning("ریست کامل کلاینت برای بازیابی پایداری...")
-                    await self._safe_disconnect()
-                    self.consecutive_errors = 0
-
-                await asyncio.sleep(self.backoff)
-                self.backoff = min(self.backoff * 1.5, MAX_RETRY_DELAY)
-
-        await self._safe_disconnect()
-
-
-# ==============================================================================
-#                     ناظر اصلی (Watchdog + Supervisor Loop)
-# ==============================================================================
-
-
-async def supervisor() -> None:
-    runner = await start_health_server()
-    sender = ResilientSoroushSender()
-
-    loop = asyncio.get_running_loop()
-
-    def _stop_handler(*_args) -> None:
-        logger.info("سیگنال توقف دریافت شد...")
-        STATE.running = False
-
-    for sig in (signal.SIGINT, signal.SIGTERM):
-        try:
-            loop.add_signal_handler(sig, _stop_handler)
-        except NotImplementedError:
-            pass
-
-    try:
-        while STATE.running:
-            worker_task = asyncio.create_task(sender.run())
-            try:
-                await worker_task
-            except Exception as exc:
-                STATE.error_count += 1
-                STATE.last_error = str(exc)
-                logger.exception(
-                    "خطای بحرانی در ناظر؛ راه‌اندازی مجدد کامل تا ۱۰ ثانیه: %s", exc
-                )
-                await asyncio.sleep(10)
-    finally:
-        if runner is not None:
-            await runner.cleanup()
-
-
-if __name__ == "__main__":
-    while True:
-        try:
-            asyncio.run(supervisor())
-            if not STATE.running:
-                break
-        except KeyboardInterrupt:
-            logger.info("خروج دستی توسط کاربر.")
-            break
-        except Exception as fatal_exc:
-            logger.exception("کرش در سطح اصلی برنامه؛ ریستارت خودکار: %s", fatal_exc)
-            time.sleep(10)
