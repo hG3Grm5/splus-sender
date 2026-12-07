@@ -17,7 +17,8 @@ from splusthon.sessions import StringSession
 # ==============================================================================
 
 # ۱. سشن خود را دقیقاً بین دو علامت نقل‌قول زیر قرار دهید:
-SESSION_STRING = os.getenv("SPLUS_SESSION", "1AwASaW0tc2VydmVyLnNwbHVzLmlyAbtzwz7Luqj0L4bg8ADEunETyiFc0fZvSnGQ1Lv9ip6E8mpb1Ixgngh9wab2vK5mKZp6OdgfyHSE0Kes4Pp45-zxHfqmZvaLsbT3xQ1GWXRZZLllfZPFjRFA3VsyE5pChkuTDYRXBo0z_DKokhF55jDT9JpVNRuI0bWi2G6pH-Uq4PsXD_9g0sRqq_kQEeJ-hDTjBuHGsvWd9DHEMG9BoNC1MDc7eLyNOOdUqDiw1lTLK9XQmKKCdus2Rfqcmw1FevlVZcMXN99oOYp-gAKI5tHjRNuSX5ukrmd60g3RkfFROupxI_2BEy9F7s90OP2RxSvnXCC8Bmr5YFJU7ulwQx4U")
+SESSION_STRING = os.getenv("SPLUS_SESSION", "1AwASaW0tc2VydmVyLnNwbHVzLmlyAbtBF-41nMQtnSM6WethSPD05eK1Iaw_sPrIUFQUq3yd1ibNO_eu4sCFsRVHyLigrswG55ksFsbnvCE1yGvhM-RcX871e7zrZ_wBACr7r7ga6K1jEhsP_lCl7bpudRvM0lOUzG2utEuGtOXqyQD1xNHgyA7WqSUa8X80Z9RKVUR3dIE3QQoIDnchF-vfM45mC7ciCxTix5iY3aFLQrRCa_xyu6njAANWDrGqfObgYO6UaiEdbn7w0H-wsSSMPdfo_cO_oFgzUf44IwN5OnaFPO4qHUv1OJEphEqh9YiEm8MbaXgjRo9YbEB-IrCqxEXBKWg9b767ecNUOtHAI-AGmGx2
+")
 
 # ۲. لیست چت‌آیدی‌های هدف (هر دو آیدی شما اضافه شده است)
 CHAT_IDS = [
@@ -36,7 +37,7 @@ TEXT_FILE_PATH = "nano_txt.txt"
 SEND_LINE_BY_LINE = False
 
 # ۵. تنظیم وب‌سرور وضعیت (برای اجرای SSH/Terminal در سی‌پنل روی False باشد بهتر است)
-ENABLE_HEALTH_SERVER = True
+ENABLE_HEALTH_SERVER = False
 HEALTH_HOST = "0.0.0.0"
 HEALTH_PORT = int(os.getenv("PORT", 8080))
 
